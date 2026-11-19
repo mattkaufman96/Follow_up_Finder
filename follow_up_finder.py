@@ -6,7 +6,9 @@ import urllib.error
 import urllib.request
 from datetime import date, timedelta
 
-FILE = "sample_contacts.csv"
+# Settings. Change these here, not in the code below.
+FILE = "sample_contacts.csv"  # the contact file to read
+FOLLOW_UP_DAYS = 7  # days after the last touch before a contact is due
 TODAY = date(2026, 11, 18)  # use date.today() for a real run
 
 
@@ -33,8 +35,8 @@ def get_holidays(year, country="US"):
 
 
 def touch_by(last_touch, holidays):
-    # 7 days after the last touch. On a weekend or holiday, move to the day before.
-    day = last_touch + timedelta(days=7)
+    # FOLLOW_UP_DAYS after the last touch. On a weekend or holiday, move to the day before.
+    day = last_touch + timedelta(days=FOLLOW_UP_DAYS)
     while day.weekday() >= 5 or day.isoformat() in holidays:
         day = day - timedelta(days=1)
     return day
@@ -68,11 +70,11 @@ with open(FILE, newline="") as f:
             continue
         rows_seen.add(row_key)
         counts[stage] = counts.get(stage, 0) + 1
-        # Due: in Outreach or Connected, 7 or more days since the last touch.
+        # Due: in Outreach or Connected, FOLLOW_UP_DAYS or more since the last touch.
         if stage in ("Outreach", "Connected"):
             last_touch = date.fromisoformat(row["last_activity"].strip())
             days = (TODAY - last_touch).days
-            if days >= 7:
+            if days >= FOLLOW_UP_DAYS:
                 due.append((days, name, company, stage))
             else:
                 not_due.append((last_touch, name, company, stage))
@@ -86,6 +88,6 @@ for stage, number in counts.items():
     print(" ", stage, number)
 print("Skipped, no stage:", skipped)
 print("Possible duplicates to check in GHL:", duplicates)
-print("Due for a follow-up (7 or more days since the last touch):")
+print("Due for a follow-up (" + str(FOLLOW_UP_DAYS) + " or more days since the last touch):")
 for days, name, company, stage in sorted(due, reverse=True):
     print(" ", name, "at", company, "|", stage, "|", days, "days")
