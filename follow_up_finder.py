@@ -89,5 +89,7 @@ for stage, number in counts.items():
 print("Skipped, no stage:", skipped)
 print("Possible duplicates to check in GHL:", duplicates)
 print("Due for a follow-up (" + str(FOLLOW_UP_DAYS) + " or more days since the last touch):")
+if not due:
+    print("  Nobody is due today")
 for days, name, company, stage in sorted(due, reverse=True):
     print(" ", name, "at", company, "|", stage, "|", days, "days")
